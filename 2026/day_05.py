@@ -1,7 +1,5 @@
 """Solution for Day 5 2026."""
 
-from itertools import chain, product
-
 import utils
 
 
@@ -31,36 +29,44 @@ def build_buttons(data):
                 str(x) + digit if str(x) != "0" else digit
             )
 
-    return button_hash, starting_key
+    return button_hash
+
+
+def solve(data, part2=False):
+    buttons_hash = build_buttons(data)
+    possible_combi = list(buttons_hash.keys())
+    visited = set()
+
+    score_arr = [("0", 0)]
+    while score_arr:
+        curr_score, steps = score_arr.pop()
+
+        if not part2 and (curr_score in visited or steps > 3):
+            continue
+        elif part2 and (str(curr_score) in visited or len(str(curr_score)) > 4):
+            continue
+
+        if not part2:
+            visited.add((str(curr_score), steps))
+        else:
+            visited.add(str(curr_score))
+
+        for c in possible_combi:
+            next_score = buttons_hash[c](curr_score)
+            score_arr.append((str(next_score), steps + 1))
+
+    return (
+        sum(set(int(i[0]) for i in visited))
+        if not part2
+        else sum(int(i) for i in visited)
+    )
 
 
 @utils.timer
 def main(data):
 
-    buttons_hash, starting_key = build_buttons(data)
-    possible_combi = chain.from_iterable(
-        product(buttons_hash.keys(), repeat=i) for i in range(1, 4)
-    )
-
-    result = set()
-
-    print(buttons_hash)
-    for combi in possible_combi:
-        print(combi)
-        sub_result = 0
-        for b in combi:
-            # print("running", b, buttons_hash[b](0))
-            sub_result = buttons_hash[b](sub_result)
-            print("after", b, "this result", sub_result)
-
-        print("new result", sub_result)
-        if sub_result:
-            result.add(int(sub_result))
-
-    print(sorted(result))
-    print(sum(result))
-    part_1 = sum(result)
-    part_2 = None
+    part_1 = solve(data)
+    part_2 = solve(data, part2=True)
 
     return part_1, part_2
 
